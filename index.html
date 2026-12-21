@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบลดการใช้กระดาษ เทศบาลเมืองสตูล</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* layout: top bar with tabs, then one working column; summary first, detail below */
+:root{
+  --bg:#faf7ec; --surface:#ffffff; --ink:#231e0d; --ink2:#675f46; --line:#e7e0c7; --grid:#efead8;
+  --gold:#d4b000; --gold-ink:#1d1800; --accent:#6f5b00; --accent-ink:#ffffff; --accent-soft:#fbf4cf;
+  --good:#0b7a2a; --bad:#b3261e; --warn:#8a5a00;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --font-display:"Prompt","Sarabun",system-ui,sans-serif; --font-body:"Sarabun","Noto Sans Thai",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#16130a; --surface:#1f1b0e; --ink:#f6f0dc; --ink2:#b5aa88; --line:#38321c; --grid:#2a2614;
+  --gold:#e8c81a; --gold-ink:#1d1800; --accent:#ecce3a; --accent-ink:#1d1800; --accent-soft:#2b2510;
+  --good:#4cc46a; --bad:#f08a84; --warn:#e0b04a;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#16130a; --surface:#1f1b0e; --ink:#f6f0dc; --ink2:#b5aa88; --line:#38321c; --grid:#2a2614;
+  --gold:#e8c81a; --gold-ink:#1d1800; --accent:#ecce3a; --accent-ink:#1d1800; --accent-soft:#2b2510;
+  --good:#4cc46a; --bad:#f08a84; --warn:#e0b04a;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--surface);border-bottom:1px solid var(--line);border-top:5px solid var(--gold)}
+.top-in{max-width:1120px;margin:0 auto;padding:14px 16px 0;display:flex;flex-direction:column;gap:10px}
+.brand{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+.brand>small,.brand>h1,.brand>h2{grid-column:2}
+.brand .logo{grid-column:1;grid-row:1/span 2;width:52px;height:52px;border-radius:50%}
+#login .brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+#login .logo{width:92px;height:92px;border-radius:50%;align-self:center}
+.brand small{color:var(--ink2);font-size:14px}
+.brand h1{font-size:22px;line-height:1.25}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;color:var(--ink2);font-weight:500;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--gold)}
+.tab:hover{color:var(--ink)}
+main{max-width:1120px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.hidden{display:none!important}
+.banner{background:var(--accent-soft);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:15px}
+.btn{background:var(--gold);color:var(--gold-ink);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn.danger{background:var(--bad);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.bar label{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:15px}
+select,input[type=text],input[type=password]{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{background:none;border:0;padding:9px 18px;cursor:pointer;font-weight:500;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2{font-size:18px}
+.card .sub{color:var(--ink2);font-size:14px;margin-top:-6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi .l{color:var(--ink2);font-size:14px}
+.kpi .v{font-family:var(--font-display);font-size:30px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:15px;font-weight:500;color:var(--ink2);margin-left:4px}
+.delta{font-size:14px;font-variant-numeric:tabular-nums}
+.delta.good{color:var(--good)} .delta.bad{color:var(--bad)} .delta.flat,.delta.none{color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--ink2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:500;font-size:14px}
+tfoot td{font-weight:600;border-top:2px solid var(--line);border-bottom:0}
+.inbar{display:inline-block;height:8px;border-radius:4px;background:var(--s1);vertical-align:middle;margin-right:8px;min-width:2px}
+.empty{padding:36px 16px;text-align:center;color:var(--ink2);display:flex;flex-direction:column;gap:12px;align-items:center}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.45;white-space:pre-line;max-width:260px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;max-width:90vw;font-size:15px}
+.toast.err{background:var(--bad);color:#fff}
+.slot .xh{opacity:0} .slot:hover .xh{opacity:1}
+.hit{cursor:default;fill:transparent}
+.clickable .hit{cursor:pointer}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 4px;cursor:pointer;font-size:14px;text-align:center}
+.chip.ok{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chip.miss{color:var(--ink2)}
+.chip[aria-current="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.yr{font-weight:600;margin:6px 0 4px}
+.uname{width:min(100%,360px)}
+.fld{width:130px;text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--ink2);font-size:14px}
+.radio{display:flex;flex-wrap:wrap;gap:8px}
+.radio label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);cursor:pointer;color:var(--ink)}
+.radio input{accent-color:var(--accent)}
+.fmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fmt .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;text-align:left}
+.fmt .btn span{font-weight:400;font-size:13px;opacity:.9}
+#login{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#login form{width:min(100%,380px);display:flex;flex-direction:column;gap:12px}
+#login label{display:flex;flex-direction:column;gap:4px;color:var(--ink2);font-size:15px}
+#login input{width:100%}
+.err-t{color:var(--bad);font-size:14px;min-height:20px}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2)}
+.who .btn{padding:6px 12px;font-weight:500}
+@media (max-width:520px){.kpi .v{font-size:26px}.fld{width:100px}}
+/* report pages (rendered off-screen, always light) */
+#printRoot{position:absolute;left:-12000px;top:0}
+.rep{--ink:#18201c;--ink2:#59655e;--line:#cfd8d2;--accent:#6f5b00;background:#fff;color:#18201c;width:794px;height:1123px;padding:48px 52px;font-family:"Sarabun",sans-serif;font-size:13px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.rep h1{font-family:"Prompt","Sarabun",sans-serif;font-size:22px;margin:0;color:#6f5b00}
+.rep h2{font-family:"Prompt","Sarabun",sans-serif;font-size:15px;margin:0}
+.rep .meta{color:#59655e;font-size:12.5px}
+.rep .rk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rep .rk div{border:1px solid #cfd8d2;border-radius:6px;padding:8px 10px}
+.rep .rk b{display:block;font-family:"Prompt","Sarabun",sans-serif;font-size:18px}
+.rep .rk span{color:#59655e;font-size:11.5px}
+.rep table{font-size:12px}
+.rep th,.rep td{padding:4px 6px;border-bottom:1px solid #dfe5e1;white-space:normal}
+.rep th{background:#f7f0cf;color:#33403a;font-size:11.5px}
+.rep tfoot td{border-top:2px solid #9aa7a0}
+.pbars{margin-bottom:24px;display:flex;gap:6px;align-items:flex-end;height:190px;border-bottom:1px solid #9aa7a0;padding-top:6px}
+.pb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.pcol{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;max-width:46px}
+.pfill{width:100%;border-radius:4px 4px 0 0}
+.pv{font-size:10px;color:#33403a;margin-bottom:2px;white-space:nowrap}
+.pl{font-size:10.5px;color:#59655e;margin:3px 0 -19px;white-space:nowrap;position:relative;top:19px}
+.rep .foot{margin-top:auto;color:#59655e;font-size:11.5px;border-top:2px solid #d4b000;padding-top:8px}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="toprow">
+      <div class="brand">
+        <img class="logo" src="logo.png" alt="ตราเทศบาลเมืองสตูล" width="52" height="52">
+        <small>เทศบาลเมืองสตูล</small>
+        <h1>ระบบลดการใช้กระดาษ</h1>
+      </div>
+      <div class="who"><span id="whoEmail"></span><button class="btn ghost" data-act="logout" id="btnLogout">ออกจากระบบ</button></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
+      <button class="tab" role="tab" data-act="tab" data-v="dash" aria-selected="true">แดชบอร์ด</button>
+      <button class="tab" role="tab" data-act="tab" data-v="entry" aria-selected="false">กรอกข้อมูล</button>
+      <button class="tab" role="tab" data-act="tab" data-v="report" aria-selected="false">ดาวน์โหลดรายงาน</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div id="sampleBanner" class="banner hidden"></div>
+
+  <section id="v-dash" aria-label="แดชบอร์ด">
+    <div class="bar" style="margin-bottom:16px">
+      <div class="seg" role="group" aria-label="มุมมอง">
+        <button data-act="mode" data-v="month" aria-pressed="true">รายเดือน</button>
+        <button data-act="mode" data-v="year" aria-pressed="false">รายปี</button>
+      </div>
+      <label>ปี พ.ศ. <select id="selY"></select></label>
+      <label id="lblM">เดือน <select id="selM"></select></label>
+    </div>
+    <div id="dashBody" style="display:flex;flex-direction:column;gap:16px"><div class="empty">กำลังโหลดข้อมูล…</div></div>
+  </section>
+
+  <section id="v-entry" class="hidden" aria-label="กรอกข้อมูล" style="flex-direction:column;gap:16px">
+    <div class="card">
+      <h2>กรอกข้อมูลรายเดือน</h2>
+      <div class="bar">
+        <label>ปี พ.ศ. <select id="eY"></select></label>
+        <label>เดือน <select id="eM"></select></label>
+        <span id="eStatus" class="note"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>หน่วยงาน</th><th>กระดาษที่ใช้ (แผ่น)</th><th>เอกสารอิเล็กทรอนิกส์ (ฉบับ)</th></tr></thead>
+          <tbody id="eRows"></tbody>
+          <tfoot><tr><td>รวมทุกหน่วยงาน</td><td id="eTotP">0</td><td id="eTotE">0</td></tr></tfoot>
+        </table>
+      </div>
+      <div id="ePreview" class="note"></div>
+      <div class="bar"><button class="btn" id="eSave" data-act="save">บันทึกข้อมูลเดือนนี้</button><span class="note">กรอกครบทุกช่อง ใส่ 0 หากไม่มี</span></div>
+    </div>
+    <div class="card">
+      <h2>ความครบถ้วนของข้อมูล</h2>
+      <p class="sub">เลือกเดือนเพื่อไปกรอกหรือแก้ไขข้อมูลของเดือนนั้น</p>
+      <div id="chips"></div>
+    </div>
+    <div class="card">
+      <h2>จัดการหน่วยงาน</h2>
+      <p class="sub">เพิ่มกองใหม่ หรือแก้ชื่อได้ กองที่เลิกใช้จะหายจากฟอร์มกรอกข้อมูล แต่ตัวเลขย้อนหลังยังคงอยู่ในแดชบอร์ดและรายงาน</p>
+      <div id="unitList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="bar"><button class="btn ghost" data-act="uadd">+ เพิ่มหน่วยงาน</button><button class="btn" data-act="usave">บันทึกรายชื่อหน่วยงาน</button><button class="btn ghost" data-act="ureset">ยกเลิกการแก้ไข</button></div>
+    </div>
+    <div class="card">
+      <h2>ค่าสมมติฐานการคำนวณ</h2>
+      <p class="sub">ใช้คำนวณกระดาษที่เลี่ยงได้และค่าใช้จ่ายที่ประหยัดได้ ปรับให้ตรงกับต้นทุนจริงของเทศบาล</p>
+      <div class="bar">
+        <label>ค่ากระดาษและหมึกต่อแผ่น (บาท) <input type="text" id="sCost" class="fld" inputmode="decimal"></label>
+        <label>เฉลี่ยหน้าต่อเอกสาร 1 ฉบับ <input type="text" id="sPages" class="fld" inputmode="numeric"></label>
+        <button class="btn ghost" data-act="saveSettings">บันทึกค่า</button>
+      </div>
+      <p class="note">กระดาษที่เลี่ยงได้ = จำนวนเอกสารอิเล็กทรอนิกส์ × หน้าต่อเอกสาร &nbsp;·&nbsp; อัตราลดการใช้กระดาษ = กระดาษที่เลี่ยงได้ ÷ (กระดาษที่ใช้ + กระดาษที่เลี่ยงได้)</p>
+    </div>
+  </section>
+
+  <section id="v-report" class="hidden" aria-label="ดาวน์โหลดรายงาน" style="flex-direction:column;gap:16px">
+    <div class="card">
+      <h2>เลือกช่วงรายงาน</h2>
+      <div class="radio" role="radiogroup" aria-label="ช่วงรายงาน">
+        <label><input type="radio" name="scope" value="month"> รายเดือน</label>
+        <label><input type="radio" name="scope" value="year"> รายปี</label>
+        <label><input type="radio" name="scope" value="all"> <span id="lblAll">ทุกปี</span></label>
+      </div>
+      <div class="bar">
+        <label id="rlY">ปี พ.ศ. <select id="rY"></select></label>
+        <label id="rlM">เดือน <select id="rM"></select></label>
+      </div>
+      <div id="rSummary" class="note"></div>
+    </div>
+    <div class="card">
+      <h2>ดาวน์โหลด</h2>
+      <div class="fmt">
+        <button class="btn" data-act="exp" data-v="xlsx">Excel (.xlsx)<span>ตารางสรุปรายเดือน รายปี และรายหน่วยงาน</span></button>
+        <button class="btn" data-act="exp" data-v="pdf">PDF<span>รายงานสรุปพร้อมกราฟ สำหรับเสนอผู้บริหาร</span></button>
+        <button class="btn" data-act="exp" data-v="csv">CSV<span>ข้อมูลรายหน่วยงาน นำไปวิเคราะห์ต่อ</span></button>
+      </div>
+      <p class="note" id="dlNote"></p>
+    </div>
+  </section>
+</main>
+
+<div id="login" class="hidden">
+  <form id="loginForm" class="card" autocomplete="on">
+    <img class="logo" src="logo.png" alt="ตราเทศบาลเมืองสตูล" width="92" height="92">
+    <div class="brand"><small>เทศบาลเมืองสตูล</small><h2>ระบบลดการใช้กระดาษ</h2></div>
+    <div id="loginMsg" class="note"></div>
+    <label>อีเมล <input type="text" id="lgEmail" inputmode="email" autocomplete="username"></label>
+    <label>รหัสผ่าน <input type="password" id="lgPass" autocomplete="current-password"></label>
+    <div id="lgErr" class="err-t" role="alert"></div>
+    <button class="btn" type="submit" id="lgBtn">เข้าสู่ระบบ</button>
+  </form>
+</div>
+<div id="tip" class="tip hidden" role="tooltip"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<div id="printRoot" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+var UNITS=[
+  {id:'pal',name:'สำนักปลัดเทศบาล',active:true},
+  {id:'kla',name:'กองคลัง',active:true},
+  {id:'chang',name:'กองช่าง',active:true},
+  {id:'sat',name:'กองสาธารณสุขและสิ่งแวดล้อม',active:true},
+  {id:'edu',name:'กองการศึกษา',active:true},
+  {id:'soc',name:'กองสวัสดิการสังคม',active:true}
+];
+var activeUnits=function(){return UNITS.filter(function(u){return u.active!==false})};
+var MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+var MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+var NOW=new Date(), curY=NOW.getFullYear()+543, curM=NOW.getMonth()+1;
+var START_Y=2567, YEARS=[]; for(var yy=START_Y;yy<=curY;yy++)YEARS.push(yy);
+var SER=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--s6)','var(--s7)','var(--s8)'];
+
+var db=null, dl=null, data={}, loaded=false, picked=false, firstData=true;
+var settings={costPerSheet:0.6,pagesPerDoc:3};
+var state={unitDraft:null,tab:'dash',mode:'month',y:curY,m:curM,ey:curY,em:curM,scope:'month',ry:curY,rm:curM,draft:null,draftKey:null,dirty:false};
+
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var nf=function(n){return Math.round(n).toLocaleString('th-TH')};
+var nf1=function(n){return n.toLocaleString('th-TH',{minimumFractionDigits:1,maximumFractionDigits:1})};
+var key=function(y,m){return y+'-'+String(m).padStart(2,'0')};
+var maxM=function(y){return y===curY?curM:12};
+var monthKeys=function(y){var a=[];for(var i=1;i<=maxM(y);i++)a.push(key(y,i));return a};
+var mlabel=function(y,m){return MS[m-1]+' '+y};
+var mfull=function(y,m){return MONTHS[m-1]+' '+y};
+
+/* ---------- calculation ---------- */
+function calc(paper,edoc){
+  var avoided=edoc*settings.pagesPerDoc, base=paper+avoided;
+  return {paper:paper,edoc:edoc,avoided:avoided,saved:avoided*settings.costPerSheet,rate:base>0?avoided/base*100:0};
+}
+function totals(keys){
+  var p=0,e=0,n=0;
+  keys.forEach(function(k){var d=data[k];if(!d)return;n++;UNITS.forEach(function(u){var x=d.units&&d.units[u.id];if(x){p+=+x.paper||0;e+=+x.edoc||0}})});
+  var r=calc(p,e);r.n=n;return r;
+}
+function unitTotals(keys){
+  return UNITS.map(function(u){
+    var p=0,e=0;
+    keys.forEach(function(k){var x=data[k]&&data[k].units&&data[k].units[u.id];if(x){p+=+x.paper||0;e+=+x.edoc||0}});
+    var r=calc(p,e);r.id=u.id;r.name=u.name;r.active=u.active!==false;return r;
+  }).filter(function(r){return r.active||r.paper+r.edoc>0});
+}
+function hasData(k){return !!data[k]}
+function latestKey(){var ks=Object.keys(data).sort();return ks.length?ks[ks.length-1]:null}
+function pct(cur,prev){return prev>0?(cur-prev)/prev*100:null}
+
+/* ---------- small ui ---------- */
+function toast(msg,err){var t=$('toast');t.textContent=msg;t.className='toast'+(err?' err':'');clearTimeout(toast._t);toast._t=setTimeout(function(){t.className='toast hidden'},3800)}
+function deltaHtml(d,goodDir,suffix,isPoints){
+  if(d==null)return '<span class="delta none">ไม่มีข้อมูลเทียบ</span>';
+  var flat=Math.abs(d)<0.05, up=d>0;
+  var good=flat?null:(goodDir==='down'?!up:up);
+  var cls=flat?'flat':(good?'good':'bad');
+  var ar=flat?'●':(up?'▲':'▼');
+  return '<span class="delta '+cls+'">'+ar+' '+nf1(Math.abs(d))+(isPoints?' จุด':'%')+' '+suffix+'</span>';
+}
+function kpi(label,value,unit,deltaStr){
+  return '<div class="kpi"><div class="l">'+label+'</div><div class="v">'+value+'<small>'+unit+'</small></div>'+deltaStr+'</div>';
+}
+function kpiRow(cur,prev,suffix){
+  var has=prev&&prev.n>0;
+  return '<div class="kpis">'+
+    kpi('แผ่นกระดาษที่ใช้',nf(cur.paper),'แผ่น',deltaHtml(has?pct(cur.paper,prev.paper):null,'down',suffix))+
+    kpi('หนังสือ/เอกสารอิเล็กทรอนิกส์',nf(cur.edoc),'ฉบับ',deltaHtml(has?pct(cur.edoc,prev.edoc):null,'up',suffix))+
+    kpi('ค่าใช้จ่ายที่ประหยัดได้',nf(cur.saved),'บาท',deltaHtml(has?pct(cur.saved,prev.saved):null,'up',suffix))+
+    kpi('อัตราลดการใช้กระดาษ',nf1(cur.rate),'%',deltaHtml(has?cur.rate-prev.rate:null,'up',suffix,true))+
+  '</div>';
+}
+
+/* ---------- charts (svg, screen only) ---------- */
+function niceMax(v){
+  if(v<=0)return 4;
+  var p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p,steps=[1,2,4,8,10],n=10;
+  for(var i=0;i<steps.length;i++){if(f<=steps[i]){n=steps[i];break}}
+  return n*p;
+}
+function roundTop(x,y,w,h,r){
+  r=Math.min(r,h,w/2);var y0=y+h;
+  return 'M'+x+','+y0+' V'+(y+r)+' Q'+x+','+y+' '+(x+r)+','+y+' H'+(x+w-r)+' Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+' V'+y0+' Z';
+}
+var W=640,H=250,ML=52,MR=10,MT=14,MB=28;
+function frame(max,fmt){
+  var s='',pw=W-ML-MR,ph=H-MT-MB;
+  for(var i=0;i<=4;i++){
+    var y=MT+ph-ph*i/4;
+    s+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--grid)" stroke-width="1"/>'+
+       '<text x="'+(ML-8)+'" y="'+(y+4)+'" text-anchor="end" style="fill:var(--ink2);font-size:11px;font-family:var(--font-body)">'+esc(fmt(max*i/4))+'</text>';
+  }
+  return s;
+}
+function xlabels(labels,every){
+  var pw=W-ML-MR,slot=pw/labels.length,s='';
+  labels.forEach(function(l,i){
+    if(i%every)return;
+    s+='<text x="'+(ML+slot*i+slot/2)+'" y="'+(H-8)+'" text-anchor="middle" style="fill:var(--ink2);font-size:11px;font-family:var(--font-body)">'+esc(l)+'</text>';
+  });
+  return s;
+}
+function barChart(o){
+  var vals=o.values,labels=o.labels,pw=W-ML-MR,ph=H-MT-MB,slot=pw/labels.length;
+  var mx=niceMax(Math.max.apply(null,vals.map(function(v){return v==null?0:v}).concat([0])));
+  var s='<svg class="chart'+(o.click?' clickable':'')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.aria)+'">'+frame(mx,o.axisFmt);
+  var bw=Math.min(30,slot*0.62);
+  vals.forEach(function(v,i){
+    var cx=ML+slot*i+slot/2;
+    if(v!=null){
+      var h=Math.max(2,v/mx*ph),dim=(o.sel!=null&&o.sel!==i)?0.4:1;
+      s+='<path d="'+roundTop(cx-bw/2,MT+ph-h,bw,h,4)+'" style="fill:'+o.color+'" opacity="'+dim+'"/>';
+    }
+    s+='<rect class="hit" x="'+(ML+slot*i)+'" y="'+MT+'" width="'+slot+'" height="'+ph+'" data-tip="'+esc(o.tips[i])+'"'+(o.click?' data-pick="'+(i+1)+'"':'')+'/>';
+  });
+  s+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+(MT+ph)+'" y2="'+(MT+ph)+'" style="stroke:var(--ink2)" stroke-width="1"/>';
+  return s+xlabels(labels,1)+'</svg>';
+}
+function lineChart(o){
+  var pw=W-ML-MR,ph=H-MT-MB,n=o.labels.length,slot=pw/n,all=[];
+  o.series.forEach(function(se){se.values.forEach(function(v){if(v!=null)all.push(v)})});
+  var mx=o.max||niceMax(Math.max.apply(null,all.concat([0])));
+  var X=function(i){return ML+slot*i+slot/2},Y=function(v){return MT+ph-v/mx*ph};
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.aria)+'">'+frame(mx,o.axisFmt);
+  s+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+(MT+ph)+'" y2="'+(MT+ph)+'" style="stroke:var(--ink2)" stroke-width="1"/>';
+  o.series.forEach(function(se){
+    var d='',pen=false;
+    se.values.forEach(function(v,i){if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i)+','+Y(v)+' ';pen=true});
+    s+='<path d="'+d+'" fill="none" style="stroke:'+se.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  });
+  o.series.forEach(function(se){se.values.forEach(function(v,i){
+    if(v!=null)s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" style="fill:'+se.color+';stroke:var(--surface)" stroke-width="2"/>';
+  })});
+  o.labels.forEach(function(l,i){
+    s+='<g class="slot"><line class="xh" x1="'+X(i)+'" x2="'+X(i)+'" y1="'+MT+'" y2="'+(MT+ph)+'" style="stroke:var(--ink2)" stroke-dasharray="3 3"/>'+
+       '<rect class="hit" x="'+(ML+slot*i)+'" y="'+MT+'" width="'+slot+'" height="'+ph+'" data-tip="'+esc(o.tips[i])+'"/></g>';
+  });
+  return s+xlabels(o.labels,1)+'</svg>';
+}
+function legend(items){return '<div class="legend">'+items.map(function(i){return '<span><i style="background:'+i.color+'"></i>'+esc(i.name)+'</span>'}).join('')+'</div>'}
+
+/* ---------- dashboard ---------- */
+function unitTable(rows,totalRow,firstLabel){
+  var mx=Math.max.apply(null,rows.map(function(r){return r.paper}).concat([1]));
+  return '<div class="tablewrap"><table><thead><tr><th>'+firstLabel+'</th><th>กระดาษที่ใช้ (แผ่น)</th><th>เอกสารอิเล็กทรอนิกส์ (ฉบับ)</th><th>ประหยัดได้ (บาท)</th><th>อัตราลด (%)</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td><span class="inbar" style="width:'+Math.round(r.paper/mx*90)+'px"></span>'+nf(r.paper)+'</td><td>'+nf(r.edoc)+'</td><td>'+nf(r.saved)+'</td><td>'+nf1(r.rate)+'</td></tr>'}).join('')+
+    '</tbody><tfoot><tr><td>รวม</td><td>'+nf(totalRow.paper)+'</td><td>'+nf(totalRow.edoc)+'</td><td>'+nf(totalRow.saved)+'</td><td>'+nf1(totalRow.rate)+'</td></tr></tfoot></table></div>';
+}
+function emptyBox(msg){
+  return '<div class="card"><div class="empty"><div>'+msg+'</div><button class="btn" data-act="tab" data-v="entry">ไปกรอกข้อมูล</button></div></div>';
+}
+function monthSeries(y,fn){
+  var out=[];for(var m=1;m<=12;m++){var k=key(y,m);out.push(m<=maxM(y)&&hasData(k)?fn(totals([k])):null)}return out;
+}
+function tipsFor(y,fnText){
+  var t=[];for(var m=1;m<=12;m++){var k=key(y,m);t.push(m<=maxM(y)&&hasData(k)?mfull(y,m)+'\n'+fnText(totals([k])):mfull(y,m)+'\nยังไม่มีข้อมูล')}return t;
+}
+function renderMonth(){
+  var y=state.y,m=state.m,k=key(y,m),b=$('dashBody');
+  if(!hasData(k)){b.innerHTML=emptyBox('ยังไม่มีข้อมูลของ'+esc(mfull(y,m)));return}
+  var cur=totals([k]),py=m===1?y-1:y,pm=m===1?12:m-1,pk=key(py,pm);
+  var prev=hasData(pk)?totals([pk]):null;
+  var h=kpiRow(cur,prev,'จากเดือนก่อน');
+  var labels=MS.slice();
+  h+='<div class="grid2">'+
+    '<div class="card"><h2>แผ่นกระดาษที่ใช้รายเดือน ปี '+y+'</h2><p class="sub">แตะแท่งเพื่อดูเดือนอื่น</p>'+
+      barChart({labels:labels,values:monthSeries(y,function(t){return t.paper}),color:'var(--s1)',sel:m-1,click:true,aria:'แผ่นกระดาษที่ใช้รายเดือน ปี '+y,axisFmt:nf,tips:tipsFor(y,function(t){return 'กระดาษ '+nf(t.paper)+' แผ่น'})})+'</div>'+
+    '<div class="card"><h2>อัตราลดการใช้กระดาษ (%) ปี '+y+'</h2><p class="sub">สัดส่วนกระดาษที่เลี่ยงได้จากการใช้เอกสารอิเล็กทรอนิกส์</p>'+
+      lineChart({labels:labels,series:[{name:'อัตราลด',color:'var(--s3)',values:monthSeries(y,function(t){return t.rate})}],max:100,aria:'อัตราลดการใช้กระดาษรายเดือน ปี '+y,axisFmt:function(v){return nf(v)+'%'},tips:tipsFor(y,function(t){return 'อัตราลด '+nf1(t.rate)+'%'})})+'</div>'+
+  '</div>';
+  h+='<div class="card"><h2>แยกตามหน่วยงาน '+esc(mfull(y,m))+'</h2>'+unitTable(unitTotals([k]),cur,'หน่วยงาน')+'</div>';
+  b.innerHTML=h;
+}
+function renderYear(){
+  var y=state.y,b=$('dashBody'),ks=monthKeys(y).filter(hasData);
+  if(!ks.length){b.innerHTML=emptyBox('ยังไม่มีข้อมูลของปี '+y);return}
+  var cur=totals(ks),py=y-1,pks=ks.map(function(k){return key(py,+k.slice(5))}).filter(hasData);
+  var prev=pks.length?totals(pks):null;
+  var partial=ks.length<12?' ('+ks.length+' เดือนที่มีข้อมูล)':'';
+  var h='<div class="note">สรุปปี '+y+partial+'</div>'+kpiRow(cur,prev,'จากปี '+py+' ช่วงเดียวกัน');
+  var ser=[],leg=[];
+  YEARS.forEach(function(yr,i){
+    var v=monthSeries(yr,function(t){return t.paper});
+    if(v.some(function(x){return x!=null})){ser.push({name:String(yr),color:SER[i%SER.length],values:v});leg.push({name:'ปี '+yr,color:SER[i%SER.length]})}
+  });
+  if(ser.length>SER.length){ser=ser.slice(-SER.length);leg=leg.slice(-SER.length)}
+  var ctips=[];for(var m=1;m<=12;m++){ctips.push(MONTHS[m-1]+'\n'+ser.map(function(se){var v=se.values[m-1];return 'ปี '+se.name+': '+(v==null?'ไม่มีข้อมูล':nf(v)+' แผ่น')}).join('\n'))}
+  h+='<div class="grid2">'+
+    '<div class="card"><h2>แผ่นกระดาษที่ใช้ เปรียบเทียบรายปี</h2>'+legend(leg)+
+      lineChart({labels:MS.slice(),series:ser,aria:'แผ่นกระดาษที่ใช้รายเดือน เปรียบเทียบรายปี',axisFmt:nf,tips:ctips})+'</div>'+
+    '<div class="card"><h2>ค่าใช้จ่ายที่ประหยัดได้รายเดือน ปี '+y+' (บาท)</h2>'+
+      barChart({labels:MS.slice(),values:monthSeries(y,function(t){return t.saved}),color:'var(--s3)',aria:'ค่าใช้จ่ายที่ประหยัดได้รายเดือน ปี '+y,axisFmt:nf,tips:tipsFor(y,function(t){return 'ประหยัด '+nf(t.saved)+' บาท'})})+'</div>'+
+  '</div>';
+  var mrows=ks.map(function(k){var t=totals([k]);t.name=MONTHS[+k.slice(5)-1];return t});
+  h+='<div class="card"><h2>สรุปรายเดือน ปี '+y+'</h2>'+unitTable(mrows,cur,'เดือน')+'</div>';
+  h+='<div class="card"><h2>แยกตามหน่วยงาน ปี '+y+'</h2>'+unitTable(unitTotals(ks),cur,'หน่วยงาน')+'</div>';
+  var yrs=YEARS.filter(function(yr){return monthKeys(yr).some(hasData)}).map(function(yr){var t=totals(monthKeys(yr).filter(hasData));t.name='ปี '+yr+' ('+t.n+' เดือน)';return t});
+  var all=totals(Object.keys(data));
+  h+='<div class="card"><h2>เปรียบเทียบทุกปี</h2>'+unitTable(yrs,all,'ปี')+'</div>';
+  b.innerHTML=h;
+}
+function renderDash(){
+  if(!loaded){$('dashBody').innerHTML='<div class="empty">กำลังโหลดข้อมูล…</div>';return}
+  if(state.mode==='month')renderMonth();else renderYear();
+}
+function fillSelect(sel,vals,cur){
+  var h=vals.map(function(v){return '<option value="'+v.v+'"'+(v.v===cur?' selected':'')+'>'+esc(v.t)+'</option>'}).join('');
+  if(sel.innerHTML!==h)sel.innerHTML=h;sel.value=String(cur);
+}
+var yOpts=function(){return YEARS.map(function(y){return {v:y,t:String(y)}})};
+var mOpts=function(y){var a=[];for(var i=1;i<=maxM(y);i++)a.push({v:i,t:MONTHS[i-1]});return a};
+function syncDashControls(){
+  document.querySelectorAll('[data-act="mode"]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===state.mode))});
+  fillSelect($('selY'),yOpts(),state.y);
+  if(state.m>maxM(state.y))state.m=maxM(state.y);
+  fillSelect($('selM'),mOpts(state.y),state.m);
+  $('lblM').classList.toggle('hidden',state.mode!=='month');
+}
+
+/* ---------- entry ---------- */
+function loadDraft(force){
+  var k=key(state.ey,state.em);
+  if(!force&&state.draftKey===k&&state.draft)return;
+  var d=data[k],dr={};
+  activeUnits().forEach(function(u){var x=d&&d.units&&d.units[u.id];dr[u.id]={paper:x?String(x.paper):'',edoc:x?String(x.edoc):''}});
+  state.draft=dr;state.draftKey=k;state.dirty=false;
+}
+function renderEntryRows(){
+  loadDraft(false);
+  $('eRows').innerHTML=activeUnits().map(function(u){
+    var d=state.draft[u.id]||(state.draft[u.id]={paper:'',edoc:''});
+    return '<tr><td>'+esc(u.name)+'</td>'+
+      '<td><input type="text" class="fld" inputmode="numeric" id="in-'+u.id+'-paper" data-u="'+u.id+'" data-f="paper" value="'+esc(d.paper)+'" aria-label="'+esc(u.name)+' กระดาษที่ใช้ (แผ่น)"></td>'+
+      '<td><input type="text" class="fld" inputmode="numeric" id="in-'+u.id+'-edoc" data-u="'+u.id+'" data-f="edoc" value="'+esc(d.edoc)+'" aria-label="'+esc(u.name)+' เอกสารอิเล็กทรอนิกส์ (ฉบับ)"></td></tr>';
+  }).join('');
+  updateEntryTotals();
+}
+function refillInputs(){
+  activeUnits().forEach(function(u){['paper','edoc'].forEach(function(f){var el=$('in-'+u.id+'-'+f);if(el&&state.draft[u.id]&&document.activeElement!==el)el.value=state.draft[u.id][f]})});
+  updateEntryTotals();
+}
+function updateEntryTotals(){
+  var p=0,e=0;
+  activeUnits().forEach(function(u){var d=state.draft[u.id];if(!d)return;p+=parseInt(d.paper,10)||0;e+=parseInt(d.edoc,10)||0});
+  $('eTotP').textContent=nf(p);$('eTotE').textContent=nf(e);
+  var c=calc(p,e);
+  $('ePreview').textContent='ตัวอย่างผลคำนวณ: เลี่ยงกระดาษได้ '+nf(c.avoided)+' แผ่น · ประหยัด '+nf(c.saved)+' บาท · อัตราลด '+nf1(c.rate)+'%';
+}
+function renderEntryHead(){
+  fillSelect($('eY'),yOpts(),state.ey);
+  if(state.em>maxM(state.ey))state.em=maxM(state.ey);
+  fillSelect($('eM'),mOpts(state.ey),state.em);
+  var k=key(state.ey,state.em),d=data[k];
+  var st=d?'มีข้อมูลแล้ว'+(d.sample?' (ข้อมูลตัวอย่าง)':'')+' · กรอกใหม่เพื่อแก้ไข':'ยังไม่มีข้อมูลเดือนนี้';
+  $('eStatus').textContent=st;
+  $('sCost').value=String(settings.costPerSheet);$('sPages').value=String(settings.pagesPerDoc);
+}
+function renderChips(){
+  var h='';
+  YEARS.forEach(function(y){
+    h+='<div class="yr">ปี '+y+'</div><div class="chips">';
+    for(var m=1;m<=maxM(y);m++){
+      var k=key(y,m),ok=hasData(k),cur=(y===state.ey&&m===state.em);
+      h+='<button class="chip '+(ok?'ok':'miss')+'" data-act="chip" data-y="'+y+'" data-m="'+m+'"'+(cur?' aria-current="true"':'')+'>'+MS[m-1]+(ok?' ✓':'')+'</button>';
+    }
+    h+='</div>';
+  });
+  $('chips').innerHTML=h;
+}
+function renderEntry(){renderEntryHead();renderEntryRows();renderChips();renderUnitEditor()}
+
+async function saveMonth(){
+  if(!db){toast('ยังเชื่อมต่อฐานข้อมูลไม่ได้ กรุณาเข้าสู่ระบบอีกครั้ง',true);return}
+  var units={},bad=false,old=data[state.draftKey];
+  if(old&&old.units)Object.keys(old.units).forEach(function(id){units[id]=old.units[id]});
+  activeUnits().forEach(function(u){
+    var dd=state.draft[u.id]||{paper:'',edoc:''},p=dd.paper.trim(),e=dd.edoc.trim();
+    if(!/^\d+$/.test(p)||!/^\d+$/.test(e)){bad=true;return}
+    units[u.id]={paper:parseInt(p,10),edoc:parseInt(e,10)};
+  });
+  if(bad){toast('กรอกตัวเลขจำนวนเต็มให้ครบทุกช่อง (ใส่ 0 หากไม่มี)',true);return}
+  var btn=$('eSave');btn.disabled=true;
+  try{
+    await db.doc('months/'+state.draftKey).set({y:state.ey,m:state.em,units:units,sample:false,updatedAt:Date.now()});
+    state.dirty=false;toast('บันทึกข้อมูล '+mfull(state.ey,state.em)+' แล้ว');
+  }catch(e){toast('บันทึกไม่สำเร็จ: '+((e&&e.message)||'ไม่มีสิทธิ์แก้ไข'),true)}
+  btn.disabled=false;
+}
+async function saveSettings(){
+  var c=parseFloat($('sCost').value.replace(',','.')),p=parseInt($('sPages').value,10);
+  if(!(c>=0)||!(p>=1)){toast('ค่าต่อแผ่นต้องไม่ติดลบ และหน้าต่อเอกสารต้องเป็นจำนวนเต็มตั้งแต่ 1',true);return}
+  if(!db){toast('ยังเชื่อมต่อฐานข้อมูลไม่ได้',true);return}
+  try{await db.doc('settings/main').set({costPerSheet:c,pagesPerDoc:p,units:UNITS});toast('บันทึกค่าสมมติฐานแล้ว')}
+  catch(e){toast('บันทึกไม่สำเร็จ: '+((e&&e.message)||'ไม่มีสิทธิ์แก้ไข'),true)}
+}
+function curUnitDraft(){return state.unitDraft||UNITS.map(function(u){return {id:u.id,name:u.name,active:u.active!==false}})}
+function renderUnitEditor(){
+  var d=curUnitDraft();
+  $('unitList').innerHTML=d.map(function(u,i){
+    return '<div class="bar"><input type="text" class="uname" data-ui="'+i+'" id="un-'+i+'" value="'+esc(u.name)+'" placeholder="ชื่อกอง/สำนัก/ฝ่าย" aria-label="ชื่อหน่วยงานลำดับที่ '+(i+1)+'">'+
+      '<button class="btn ghost" data-act="utoggle" data-i="'+i+'">'+(u.active?'เลิกใช้':'ใช้ต่อ')+'</button>'+
+      (u.active?'':'<span class="note">เลิกใช้แล้ว ข้อมูลเดิมยังอยู่ในรายงาน</span>')+'</div>';
+  }).join('');
+}
+async function saveUnits(){
+  var d=curUnitDraft(),names={},act=0;
+  for(var i=0;i<d.length;i++){
+    var n=d[i].name.trim();
+    if(!n){toast('มีหน่วยงานที่ยังไม่ได้ใส่ชื่อ',true);return}
+    if(names[n]){toast('ชื่อหน่วยงานซ้ำกัน: '+n,true);return}
+    names[n]=1;d[i].name=n;if(d[i].active)act++;
+  }
+  if(!act){toast('ต้องมีหน่วยงานที่ใช้งานอย่างน้อย 1 แห่ง',true);return}
+  if(!db){toast('ยังเชื่อมต่อฐานข้อมูลไม่ได้',true);return}
+  try{
+    await db.doc('settings/main').set({costPerSheet:settings.costPerSheet,pagesPerDoc:settings.pagesPerDoc,units:d});
+    state.unitDraft=null;toast('บันทึกรายชื่อหน่วยงานแล้ว');
+  }catch(e){toast('บันทึกไม่สำเร็จ: '+((e&&e.message)||'ไม่มีสิทธิ์แก้ไข'),true)}
+}
+async function clearSamples(){
+  var ids=Object.keys(data).filter(function(k){return data[k].sample});
+  try{for(var i=0;i<ids.length;i++){await db.doc('months/'+ids[i]).delete()}toast('ลบข้อมูลตัวอย่างแล้ว')}
+  catch(e){toast('ลบไม่สำเร็จ: '+((e&&e.message)||''),true)}
+}
+function renderBanner(){
+  var el=$('sampleBanner'),has=Object.keys(data).some(function(k){return data[k].sample});
+  if(!has){el.classList.add('hidden');return}
+  el.classList.remove('hidden');
+  el.innerHTML='<span>ตัวเลขที่แสดงตอนนี้เป็นข้อมูลตัวอย่างเพื่อดูหน้าตาระบบ ไม่ใช่ข้อมูลจริงของเทศบาล</span><button class="btn ghost" data-act="clearSample">ลบข้อมูลตัวอย่าง</button>';
+}
+
+/* ---------- report scope ---------- */
+function scopeInfo(){
+  var s=state.scope,y=state.ry,m=state.rm,keys,title,sub;
+  if(s==='month'){keys=[key(y,m)].filter(hasData);title='รายงานสรุปการลดการใช้กระดาษ ประจำเดือน'+MONTHS[m-1]+' '+y;sub=mfull(y,m)}
+  else if(s==='year'){keys=monthKeys(y).filter(hasData);title='รายงานสรุปการลดการใช้กระดาษ ประจำปี '+y;sub='ปี พ.ศ. '+y}
+  else{keys=Object.keys(data).sort();title='รายงานสรุปการลดการใช้กระดาษ ตั้งแต่ปี '+START_Y+' ถึงปัจจุบัน';sub='ปี พ.ศ. '+START_Y+'–'+curY}
+  return {scope:s,y:y,m:m,keys:keys,title:title,sub:sub};
+}
+function renderReport(){
+  $('lblAll').textContent='ทุกปี (ตั้งแต่ พ.ศ. '+START_Y+')';
+  document.querySelectorAll('input[name="scope"]').forEach(function(r){r.checked=r.value===state.scope});
+  fillSelect($('rY'),yOpts(),state.ry);
+  if(state.rm>maxM(state.ry))state.rm=maxM(state.ry);
+  fillSelect($('rM'),mOpts(state.ry),state.rm);
+  $('rlY').classList.toggle('hidden',state.scope==='all');
+  $('rlM').classList.toggle('hidden',state.scope!=='month');
+  var si=scopeInfo();
+  $('rSummary').textContent=si.keys.length?'ช่วงที่เลือกมีข้อมูล '+si.keys.length+' เดือน':'ช่วงที่เลือกยังไม่มีข้อมูล จึงยังดาวน์โหลดไม่ได้';
+  var ok=si.keys.length>0&&!!dl;
+  document.querySelectorAll('[data-act="exp"]').forEach(function(b){b.disabled=!ok});
+  $('dlNote').textContent='ไฟล์จะถูกดาวน์โหลดลงเครื่องทันที';
+}
+
+/* ---------- exports ---------- */
+function detailRows(keys){
+  var r=[];
+  keys.forEach(function(k){var d=data[k];if(!d)return;var y=+k.slice(0,4),m=+k.slice(5);
+    UNITS.forEach(function(u){var x=d.units&&d.units[u.id];if(!x)return;var c=calc(+x.paper||0,+x.edoc||0);
+      r.push([y,MONTHS[m-1],u.name,c.paper,c.edoc,c.avoided,Math.round(c.saved*100)/100]);});});
+  return r;
+}
+function monthRows(keys){
+  return keys.map(function(k){var t=totals([k]),y=+k.slice(0,4),m=+k.slice(5);return [y,MONTHS[m-1],t.paper,t.edoc,t.avoided,Math.round(t.saved*100)/100,Math.round(t.rate*10)/10]});
+}
+function yearRows(keys){
+  var ys={};keys.forEach(function(k){ys[k.slice(0,4)]=1});
+  return Object.keys(ys).sort().map(function(y){var ks=keys.filter(function(k){return k.slice(0,4)===y}),t=totals(ks);return [+y,ks.length,t.paper,t.edoc,t.avoided,Math.round(t.saved*100)/100,Math.round(t.rate*10)/10]});
+}
+function fname(si,ext){
+  var tag=si.scope==='month'?key(si.y,si.m):si.scope==='year'?String(si.y):START_Y+'-'+curY;
+  return 'รายงานลดการใช้กระดาษ เทศบาลเมืองสตูล '+tag+'.'+ext;
+}
+async function saveFile(name,payload){
+  if(!dl){toast('ดาวน์โหลดไม่ได้ในมุมมองนี้',true);return}
+  try{await dl.save({filename:name,data:payload});toast('บันทึกไฟล์แล้ว')}
+  catch(e){if(e&&e.code==='declined')return;toast('ดาวน์โหลดไม่สำเร็จ: '+((e&&e.message)||(e&&e.code)||''),true)}
+}
+async function exportCsv(si){
+  var head=['ปี พ.ศ.','เดือน','หน่วยงาน','กระดาษที่ใช้ (แผ่น)','เอกสารอิเล็กทรอนิกส์ (ฉบับ)','กระดาษที่เลี่ยงได้ (แผ่น)','ค่าใช้จ่ายที่ประหยัดได้ (บาท)'];
+  var q=function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  var txt='\ufeff'+[head].concat(detailRows(si.keys)).map(function(r){return r.map(q).join(',')}).join('\r\n');
+  await saveFile(fname(si,'csv'),new Blob([txt],{type:'text/csv;charset=utf-8'}));
+}
+async function exportXlsx(si){
+  if(!window.XLSX){toast('ยังโหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ ลองรีเฟรชหน้า',true);return}
+  var X=window.XLSX,wb=X.utils.book_new();
+  var add=function(name,aoa,widths){var ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=widths.map(function(w){return {wch:w}});X.utils.book_append_sheet(wb,ws,name)};
+  add('สรุปรายเดือน',[[si.title],[],['ปี พ.ศ.','เดือน','กระดาษที่ใช้ (แผ่น)','เอกสารอิเล็กทรอนิกส์ (ฉบับ)','กระดาษที่เลี่ยงได้ (แผ่น)','ประหยัดได้ (บาท)','อัตราลด (%)']].concat(monthRows(si.keys)),[10,14,18,26,24,18,12]);
+  add('สรุปรายปี',[[si.title],[],['ปี พ.ศ.','จำนวนเดือนที่มีข้อมูล','กระดาษที่ใช้ (แผ่น)','เอกสารอิเล็กทรอนิกส์ (ฉบับ)','กระดาษที่เลี่ยงได้ (แผ่น)','ประหยัดได้ (บาท)','อัตราลด (%)']].concat(yearRows(si.keys)),[10,20,18,26,24,18,12]);
+  add('รายหน่วยงาน',[['ปี พ.ศ.','เดือน','หน่วยงาน','กระดาษที่ใช้ (แผ่น)','เอกสารอิเล็กทรอนิกส์ (ฉบับ)','กระดาษที่เลี่ยงได้ (แผ่น)','ประหยัดได้ (บาท)']].concat(detailRows(si.keys)),[10,14,32,18,26,24,18]);
+  add('สมมติฐาน',[['รายการ','ค่า'],['ค่ากระดาษและหมึกต่อแผ่น (บาท)',settings.costPerSheet],['เฉลี่ยหน้าต่อเอกสารอิเล็กทรอนิกส์ 1 ฉบับ',settings.pagesPerDoc],['กระดาษที่เลี่ยงได้','เอกสารอิเล็กทรอนิกส์ × หน้าต่อเอกสาร'],['อัตราลดการใช้กระดาษ (%)','กระดาษที่เลี่ยงได้ ÷ (กระดาษที่ใช้ + กระดาษที่เลี่ยงได้) × 100']],[44,60]);
+  var buf=X.write(wb,{type:'array',bookType:'xlsx'});
+  await saveFile(fname(si,'xlsx'),new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+}
+function htmlBars(items,color){
+  var mx=Math.max.apply(null,items.map(function(i){return i.v==null?0:i.v}).concat([1]));
+  return '<div class="pbars">'+items.map(function(i){
+    return '<div class="pb"><div class="pv">'+(i.v==null?'':nf(i.v))+'</div><div class="pcol"><div class="pfill" style="height:'+(i.v==null?0:Math.max(1,i.v/mx*100))+'%;background:'+color+'"></div></div><div class="pl">'+esc(i.l)+'</div></div>';
+  }).join('')+'</div>';
+}
+function repTable(rows,tot,first){
+  return '<table><thead><tr><th style="text-align:left">'+first+'</th><th>กระดาษที่ใช้ (แผ่น)</th><th>เอกสารอิเล็กทรอนิกส์ (ฉบับ)</th><th>เลี่ยงกระดาษได้ (แผ่น)</th><th>ประหยัดได้ (บาท)</th><th>อัตราลด (%)</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td style="text-align:left">'+esc(r.name)+'</td><td>'+nf(r.paper)+'</td><td>'+nf(r.edoc)+'</td><td>'+nf(r.avoided)+'</td><td>'+nf(r.saved)+'</td><td>'+nf1(r.rate)+'</td></tr>'}).join('')+
+    '</tbody><tfoot><tr><td style="text-align:left">รวม</td><td>'+nf(tot.paper)+'</td><td>'+nf(tot.edoc)+'</td><td>'+nf(tot.avoided)+'</td><td>'+nf(tot.saved)+'</td><td>'+nf1(tot.rate)+'</td></tr></tfoot></table>';
+}
+function buildPages(si){
+  var t=totals(si.keys),today=new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
+  var head='<div style="display:flex;gap:14px;align-items:center;border-bottom:3px solid #d4b000;padding-bottom:10px"><img src="logo.png" alt="" style="width:64px;height:64px;border-radius:50%"><div><div class="meta">เทศบาลเมืองสตูล</div><h1>'+esc(si.title)+'</h1><div class="meta">ออกรายงานเมื่อ '+esc(today)+' · ช่วงข้อมูล: '+esc(si.sub)+'</div></div></div>';
+  var kp='<div class="rk"><div><span>แผ่นกระดาษที่ใช้</span><b>'+nf(t.paper)+' แผ่น</b></div><div><span>เอกสารอิเล็กทรอนิกส์</span><b>'+nf(t.edoc)+' ฉบับ</b></div><div><span>ประหยัดได้</span><b>'+nf(t.saved)+' บาท</b></div><div><span>อัตราลดการใช้กระดาษ</span><b>'+nf1(t.rate)+'%</b></div></div>';
+  var foot='<div class="foot">คำนวณจากค่ากระดาษและหมึก '+settings.costPerSheet+' บาทต่อแผ่น และเอกสารอิเล็กทรอนิกส์เฉลี่ย '+settings.pagesPerDoc+' หน้าต่อฉบับ</div>';
+  var pages=[],chartH,chartItems,table;
+  if(si.scope==='month'){
+    chartH='แผ่นกระดาษที่ใช้แยกตามหน่วยงาน (แผ่น)';
+    var ut=unitTotals(si.keys);
+    chartItems=ut.map(function(u){return {l:u.name.replace('กองสาธารณสุขและสิ่งแวดล้อม','สาธารณสุขฯ').replace('สำนักปลัดเทศบาล','สำนักปลัด'),v:u.paper}});
+    table=repTable(ut,t,'หน่วยงาน');
+  }else if(si.scope==='year'){
+    chartH='แผ่นกระดาษที่ใช้รายเดือน (แผ่น)';
+    chartItems=[];for(var m=1;m<=12;m++){var k=key(si.y,m);chartItems.push({l:MS[m-1],v:hasData(k)?totals([k]).paper:null})}
+    table=repTable(unitTotals(si.keys),t,'หน่วยงาน');
+  }else{
+    chartH='แผ่นกระดาษที่ใช้รายปี (แผ่น)';
+    var ys=YEARS.filter(function(yr){return si.keys.some(function(k){return +k.slice(0,4)===yr})});
+    chartItems=ys.map(function(yr){return {l:'ปี '+yr,v:totals(si.keys.filter(function(k){return +k.slice(0,4)===yr})).paper}});
+    table=repTable(ys.map(function(yr){var tt=totals(si.keys.filter(function(k){return +k.slice(0,4)===yr}));tt.name='ปี '+yr+' ('+tt.n+' เดือน)';return tt}),t,'ปี');
+  }
+  pages.push('<div class="rep">'+head+kp+'<h2>'+chartH+'</h2>'+htmlBars(chartItems,'#257de0')+'<div style="height:14px"></div><h2>'+(si.scope==='all'?'สรุปรายปี':'สรุปแยกตามหน่วยงาน')+'</h2>'+table+foot+'</div>');
+  if(si.scope!=='month'){
+    var rows=si.keys.map(function(k){var tt=totals([k]);tt.name=MS[+k.slice(5)-1]+' '+k.slice(0,4);return tt});
+    pages.push('<div class="rep">'+head+'<h2>สรุปรายเดือน</h2>'+repTable(rows,t,'เดือน')+foot+'</div>');
+  }
+  return pages;
+}
+async function exportPdf(si){
+  if(!window.html2canvas||!window.jspdf){toast('ยังโหลดตัวสร้างไฟล์ PDF ไม่สำเร็จ ลองรีเฟรชหน้า',true);return}
+  var root=$('printRoot');root.innerHTML=buildPages(si).join('');
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    await Promise.all(Array.prototype.map.call(root.querySelectorAll('img'),function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r})}));
+    var pdf=new window.jspdf.jsPDF('p','mm','a4'),els=root.querySelectorAll('.rep');
+    for(var i=0;i<els.length;i++){
+      var c=await window.html2canvas(els[i],{scale:2,backgroundColor:'#ffffff',logging:false});
+      if(i>0)pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,210,297);
+    }
+    await saveFile(fname(si,'pdf'),pdf.output('blob'));
+  }catch(e){toast('สร้าง PDF ไม่สำเร็จ: '+((e&&e.message)||''),true)}
+  root.innerHTML='';
+}
+async function doExport(fmt){
+  var si=scopeInfo();
+  if(!si.keys.length){toast('ช่วงที่เลือกยังไม่มีข้อมูล',true);return}
+  var btns=document.querySelectorAll('[data-act="exp"]');btns.forEach(function(b){b.disabled=true});
+  try{if(fmt==='csv')await exportCsv(si);else if(fmt==='xlsx')await exportXlsx(si);else await exportPdf(si)}
+  finally{renderReport()}
+}
+
+/* ---------- wiring ---------- */
+function showTab(t){
+  state.tab=t;
+  ['dash','entry','report'].forEach(function(n){var el=$('v-'+n);el.classList.toggle('hidden',n!==t);if(n!=='dash')el.style.display=n===t?'flex':''});
+  document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.v===t))});
+  if(t==='dash'){syncDashControls();renderDash()}
+  if(t==='entry')renderEntry();
+  if(t==='report'){if(!picked){state.ry=state.y;state.rm=state.m}renderReport()}
+}
+function renderAll(){renderBanner();if(state.tab==='dash'){syncDashControls();renderDash()}else if(state.tab==='entry'){renderEntryHead();if(!state.dirty){loadDraft(true);renderEntryRows()}renderChips();if(!state.unitDraft)renderUnitEditor()}else renderReport()}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act],[data-pick]');if(!t)return;
+  if(t.dataset.pick){state.m=+t.dataset.pick;picked=true;syncDashControls();renderDash();return}
+  var a=t.dataset.act,v=t.dataset.v;
+  if(a==='tab')showTab(v);
+  else if(a==='mode'){state.mode=v;picked=true;syncDashControls();renderDash()}
+  else if(a==='save')saveMonth();
+  else if(a==='uadd'){var d=curUnitDraft();d.push({id:'u'+Date.now().toString(36),name:'',active:true});state.unitDraft=d;renderUnitEditor();var l=$('un-'+(d.length-1));if(l)l.focus()}
+  else if(a==='utoggle'){var d2=curUnitDraft();var i2=+t.dataset.i;d2[i2].active=!d2[i2].active;state.unitDraft=d2;renderUnitEditor()}
+  else if(a==='usave')saveUnits();
+  else if(a==='ureset'){state.unitDraft=null;renderUnitEditor()}
+  else if(a==='saveSettings')saveSettings();
+  else if(a==='clearSample'){
+    if(t.dataset.arm){clearSamples()}else{t.dataset.arm='1';t.textContent='กดอีกครั้งเพื่อยืนยันลบ';t.classList.add('danger');setTimeout(function(){if(t.isConnected){delete t.dataset.arm;t.textContent='ลบข้อมูลตัวอย่าง';t.classList.remove('danger')}},4000)}
+  }
+  else if(a==='chip'){state.ey=+t.dataset.y;state.em=+t.dataset.m;state.draftKey=null;renderEntry();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='exp')doExport(v);
+  else if(a==='logout'){if(sb)sb.auth.signOut()}
+});
+$('selY').addEventListener('change',function(){state.y=+this.value;picked=true;syncDashControls();renderDash()});
+$('selM').addEventListener('change',function(){state.m=+this.value;picked=true;renderDash()});
+$('eY').addEventListener('change',function(){state.ey=+this.value;state.draftKey=null;renderEntry()});
+$('eM').addEventListener('change',function(){state.em=+this.value;state.draftKey=null;renderEntry()});
+$('rY').addEventListener('change',function(){state.ry=+this.value;renderReport()});
+$('rM').addEventListener('change',function(){state.rm=+this.value;renderReport()});
+document.querySelectorAll('input[name="scope"]').forEach(function(r){r.addEventListener('change',function(){state.scope=this.value;renderReport()})});
+$('unitList').addEventListener('input',function(e){var el=e.target;if(el.dataset.ui==null)return;var d=curUnitDraft();d[+el.dataset.ui].name=el.value;state.unitDraft=d});
+$('eRows').addEventListener('input',function(e){
+  var el=e.target;if(!el.dataset.u)return;
+  state.draft[el.dataset.u][el.dataset.f]=el.value;state.dirty=true;updateEntryTotals();
+});
+/* tooltip */
+var tip=$('tip');
+function showTip(e){
+  var t=e.target.closest&&e.target.closest('[data-tip]');
+  if(!t){tip.classList.add('hidden');return}
+  tip.textContent=t.getAttribute('data-tip');tip.classList.remove('hidden');
+  var x=e.clientX+14,y=e.clientY+14,r=tip.getBoundingClientRect();
+  if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;
+  if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;
+  tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';
+}
+document.addEventListener('pointermove',showTip);
+document.addEventListener('pointerdown',showTip);
+document.addEventListener('pointerleave',function(){tip.classList.add('hidden')});
+
+/* ---------- data ---------- */
+function onData(){
+  if(firstData&&!picked){
+    var lk=latestKey();
+    if(lk){state.y=+lk.slice(0,4);state.m=+lk.slice(5);state.ry=state.y;state.rm=state.m}
+  }
+  firstData=false;loaded=true;renderAll();
+}
+function makeDb(sb){
+  var L={months:[],settings:[]},rows={months:null,settings:null},ch=null;
+  function notify(t){L[t].forEach(function(f){f()})}
+  async function refresh(t){var r=await sb.from(t).select('*');if(r.error)throw r.error;rows[t]=r.data||[];notify(t)}
+  function docData(t,r){
+    if(t==='months')return {y:r.y,m:r.m,units:r.units,sample:!!r.sample,updatedAt:r.updated_at?Date.parse(r.updated_at):0};
+    return r.data||{};
+  }
+  return {
+    start:function(){
+      ch=sb.channel('paper-rt');
+      ['months','settings'].forEach(function(t){ch.on('postgres_changes',{event:'*',schema:'public',table:t},function(){refresh(t).catch(function(){})})});
+      ch.subscribe();
+      return refresh('settings').then(function(){return refresh('months')});
+    },
+    stop:function(){if(ch){sb.removeChannel(ch);ch=null}},
+    collection:function(t){return {onSnapshot:function(cb,err){
+      var f=function(){cb({docs:rows[t].map(function(r){return {id:r.id,data:function(){return docData(t,r)}}})})};
+      L[t].push(f);if(rows[t])f();else refresh(t).catch(err||function(){});
+    }}},
+    doc:function(path){
+      var p=path.split('/'),t=p[0],id=p[1];
+      return {
+        onSnapshot:function(cb,err){
+          var f=function(){var r=(rows[t]||[]).find(function(x){return x.id===id});cb({exists:!!r,data:function(){return r?docData(t,r):{}}})};
+          L[t].push(f);if(rows[t])f();else refresh(t).catch(err||function(){});
+        },
+        set:async function(obj){
+          var rec=t==='months'?{id:id,y:obj.y,m:obj.m,units:obj.units,sample:!!obj.sample,updated_at:new Date().toISOString()}:{id:id,data:obj};
+          var r=await sb.from(t).upsert(rec);if(r.error)throw r.error;await refresh(t);
+        },
+        delete:async function(){
+          var r=await sb.from(t).delete().eq('id',id);if(r.error)throw r.error;await refresh(t);
+        }
+      };
+    }
+  };
+}
+var sb=null,signedUser=null;
+function download(o){
+  return new Promise(function(res){
+    var blob=o.data instanceof Blob?o.data:new Blob([o.data]);
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=o.filename;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);res({status:'saved'});
+  });
+}
+function showLogin(msg){
+  $('login').classList.remove('hidden');$('loginMsg').textContent=msg||'เข้าสู่ระบบเพื่อดูและกรอกข้อมูล';
+}
+function subscribe(){
+  var timer=setTimeout(function(){if(!loaded){loaded=true;renderAll();toast('เชื่อมต่อฐานข้อมูลไม่ได้ ตรวจสอบอินเทอร์เน็ตและ config.js',true)}},12000);
+  db.start().then(function(){
+    db.doc('settings/main').onSnapshot(function(s){
+      if(s.exists){var d=s.data();if(+d.costPerSheet>=0)settings.costPerSheet=+d.costPerSheet;if(+d.pagesPerDoc>=1)settings.pagesPerDoc=+d.pagesPerDoc;
+        if(Array.isArray(d.units)&&d.units.length){UNITS=d.units.map(function(u){return {id:u.id,name:u.name,active:u.active!==false}});if(!state.dirty){state.draft=null;state.draftKey=null}}}
+      if(loaded)renderAll();
+    },function(){});
+    db.collection('months').onSnapshot(function(snap){
+      clearTimeout(timer);
+      var nd={};snap.docs.forEach(function(d){nd[d.id]=d.data()});data=nd;onData();
+    },function(){clearTimeout(timer);loaded=true;renderAll();toast('อ่านข้อมูลไม่สำเร็จ',true)});
+  }).catch(function(e){clearTimeout(timer);loaded=true;renderAll();toast('อ่านข้อมูลไม่สำเร็จ: '+((e&&e.message)||''),true)});
+}
+function onSignedIn(session){
+  if(signedUser===session.user.id)return;
+  signedUser=session.user.id;
+  $('login').classList.add('hidden');$('whoEmail').textContent=session.user.email||'';$('btnLogout').classList.remove('hidden');
+  db=makeDb(sb);loaded=false;firstData=true;renderAll();subscribe();
+}
+function onSignedOut(){
+  signedUser=null;if(db&&db.stop)db.stop();db=null;data={};loaded=false;
+  $('whoEmail').textContent='';$('btnLogout').classList.add('hidden');showLogin();
+}
+async function connect(){
+  dl={save:download};
+  var cfg=window.APP_CONFIG||{};
+  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||/YOUR_/.test(cfg.supabaseUrl+cfg.supabaseAnonKey)){$('btnLogout').classList.add('hidden');showLogin('ยังไม่ได้ตั้งค่า config.js ดูขั้นตอนใน README.md');$('lgBtn').disabled=true;return}
+  if(!window.supabase){showLogin('โหลดไลบรารีฐานข้อมูลไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า');$('lgBtn').disabled=true;return}
+  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+  sb.auth.onAuthStateChange(function(ev,session){if(session)onSignedIn(session);else if(ev==='SIGNED_OUT')onSignedOut()});
+  var r=await sb.auth.getSession();
+  if(r.data&&r.data.session)onSignedIn(r.data.session);else onSignedOut();
+}
+$('loginForm').addEventListener('submit',async function(e){
+  e.preventDefault();if(!sb)return;
+  var b=$('lgBtn');b.disabled=true;$('lgErr').textContent='';
+  var r=await sb.auth.signInWithPassword({email:$('lgEmail').value.trim(),password:$('lgPass').value});
+  b.disabled=false;
+  if(r.error)$('lgErr').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';else $('lgPass').value='';
+});
+function start(saved){
+  if(saved&&typeof saved==='object'){Object.keys(saved).forEach(function(k){if(k in state)state[k]=saved[k]});if(saved.y)picked=true}
+  showTab(state.tab);connect();
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return JSON.parse(JSON.stringify(state))});
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+})();
+</script>
+</body>
+</html>
