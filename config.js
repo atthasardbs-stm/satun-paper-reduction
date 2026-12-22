@@ -3,5 +3,5 @@
 // ห้ามใส่ service_role key ในไฟล์นี้เด็ดขาด
 window.APP_CONFIG = {
   supabaseUrl: "https://ktjgoyepxmyndvrjnmmv.supabase.co",
-  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY"
+  supabaseAnonKey: "sb_publishable_Eql4jBd7fLmQcvA223MNuw_p-qONK8p"
 };
