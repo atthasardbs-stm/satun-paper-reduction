@@ -2,6 +2,6 @@
 // ค่า anon key เป็นกุญแจสาธารณะ ใส่ในไฟล์นี้ได้ ความปลอดภัยของข้อมูลคุมด้วยระบบล็อกอินและ RLS ในฐานข้อมูล
 // ห้ามใส่ service_role key ในไฟล์นี้เด็ดขาด
 window.APP_CONFIG = {
-  supabaseUrl: "ktjgoyepxmyndvrjnmmv",
-  supabaseAnonKey: "eu-west-1"
+  supabaseUrl: "https://ktjgoyepxmyndvrjnmmv.supabase.co",
+  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY"
 };
